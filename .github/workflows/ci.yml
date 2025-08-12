@@ -1,0 +1,23 @@
+name: Broken Image Check
+on: [push, pull_request]
+jobs:
+  check-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+      - name: Install deps
+        run: pip install -r requirements.txt
+      - name: Install Playwright browsers
+        run: playwright install --with-deps
+      - name: Run checker on demo URL
+        run: python run_checker.py --url https://example.com --output reports
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: broken-images-report
+          path: reports/
